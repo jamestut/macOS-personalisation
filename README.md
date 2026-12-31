@@ -19,6 +19,7 @@ Run on a fresh macOS installation:
 | `personalise.sh` | User-level preference customisation |
 | `reset-dock.sh` | Clears all Dock items |
 | `system-wide-personalise.sh` | System-level preference customisation (requires root) |
+| `strip-down-appearance.sh` | Black wallpaper, reduced effects, no screen saver, idle sleep or screen lock |
 | `sudo/sudotouchid.py` | Enables Touch ID for sudo |
 | `sudo/disablesudopasswd.py` | Disables sudo password requirement |
 

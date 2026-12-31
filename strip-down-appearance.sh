@@ -3,8 +3,11 @@ set -eu
 
 # Configure appearance and accessibility preferences: solid black wallpaper,
 # disabled screen saver idle timeout, Reduce Transparency, and Reduce Motion.
+# Also disable idle display/system sleep and the screen lock.
 #
 # Requirements:
+# - An administrator account: `sudo` and `sysadminctl` each prompt for the
+#   password.
 # - Run as the logged-in user (not `root`) inside an active graphical session
 #   where `com.apple.wallpaper.agent` is loaded in the user's `gui` launchd
 #   domain.
@@ -20,8 +23,11 @@ set -eu
 # - Sets `com.apple.screensaver` `idleTime` to `0` (`-currentHost`), and sets
 #   `reduceTransparency` and `reduceMotion` to `true` in
 #   `com.apple.universalaccess`.
+# - Sets `pmset` `displaysleep` and `sleep` to `0` for all power sources, and
+#   turns off the password requirement after screen saver or display sleep.
 #
 # Caveats:
+# - An unattended Mac stays unlocked.
 # - The wallpaper store (`Index.plist`) and its embedded binary plist payloads
 #   use an undocumented internal macOS format observed on macOS 26. Apple does
 #   not guarantee this format or schema, and it may behave differently or stop
@@ -127,6 +133,14 @@ disable_screen_saver() {
     defaults -currentHost write com.apple.screensaver idleTime -int 0
 }
 
+disable_idle_sleep() {
+    sudo pmset -a displaysleep 0 sleep 0
+}
+
+disable_screen_lock() {
+    sysadminctl -screenLock off -password -
+}
+
 enable_reduced_transparency() {
     defaults write com.apple.universalaccess reduceTransparency -bool true
 }
@@ -139,6 +153,8 @@ main() {
     check_requirements
     set_black_wallpaper
     disable_screen_saver
+    disable_idle_sleep
+    disable_screen_lock
     enable_reduced_transparency
     enable_reduced_motion
     print "Done. Log out and back in for all settings to take effect."
