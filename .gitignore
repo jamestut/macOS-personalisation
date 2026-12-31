@@ -1,0 +1,5 @@
+/personalise
+/generated/
+/program/.build/
+/program/dist/
+.DS_Store

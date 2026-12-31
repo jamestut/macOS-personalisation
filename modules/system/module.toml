@@ -1,0 +1,62 @@
+[[item]]
+title = "Disable automatic updates"
+default = true
+# Not a profile setting: macOS 27.3 accepted the com.apple.SoftwareUpdate payload, but System Settings ignored it.
+[[item.apply]]
+run_as_root = '''
+updates=/Library/Preferences/com.apple.SoftwareUpdate
+for key in AutomaticCheckEnabled AutomaticDownload AutomaticallyInstallMacOSUpdates ConfigDataInstall CriticalUpdateInstall; do
+  defaults write "$updates" "$key" -bool false
+done
+defaults write /Library/Preferences/com.apple.commerce AutoUpdate -bool false
+'''
+
+[[item]]
+title = "Disable Spotlight indexing"
+default = true
+[[item.apply]]
+run_as_root = '''
+mdutil -a -d
+touch /System/Volumes/Data/.metadata_never_index
+'''
+
+[[item]]
+title = "zsh as root's shell"
+default = true
+[[item.apply]]
+run_as_root = "chsh -s /bin/zsh root"
+
+[[item]]
+title = "Remap Spotlight/Dictation keys"
+default = true
+[[item.apply]]
+run_as_root = '''
+plist=/Library/LaunchDaemons/com.local.KeyRemapping.plist
+launchctl bootout system/com.local.KeyRemapping 2>/dev/null || true
+install -o root -g wheel -m 644 com.local.KeyRemapping.plist "$plist"
+launchctl enable system/com.local.KeyRemapping
+launchctl bootstrap system "$plist"
+'''
+
+[[item]]
+title = "Touch ID for sudo"
+[[item.apply]]
+# sudo_local is Apple's file for local changes, which macOS updates keep.
+run_as_root = '''
+if ! grep -Eqs '^[[:space:]]*auth.*pam_tid\.so' /etc/pam.d/sudo /etc/pam.d/sudo_local; then
+  print -l '' 'auth sufficient pam_tid.so' >> /etc/pam.d/sudo_local
+fi
+'''
+
+[[item]]
+title = "Passwordless sudo, all admins"
+[[item.apply]]
+# sudo ignores files with a dot in the name, so the new rule only counts once it has been checked.
+run_as_root = '''
+new=$(mktemp /etc/sudoers.d/new.XXXXXX)
+trap 'rm -f "$new"' EXIT
+print '%admin ALL = (ALL) NOPASSWD: ALL' > "$new"
+chmod 440 "$new"
+visudo -cf "$new"
+mv "$new" /etc/sudoers.d/passwordless-admin
+'''

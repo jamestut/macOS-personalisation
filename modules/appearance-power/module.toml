@@ -1,0 +1,45 @@
+[[item]]
+title = "Reduce motion and transparency"
+[[item.apply]]
+[item.apply.profile."com.apple.universalaccess"]
+reduceMotion = true
+reduceTransparency = true
+
+[[item]]
+title = "Black wallpaper"
+[[item.apply]]
+always_locked = true
+profile."com.apple.desktop".override-picture-path = "/System/Library/Desktop Pictures/Solid Colors/Black.png"
+
+[[item]]
+title = "No screen saver"
+[[item.apply]]
+scope = "all"
+always_locked = true
+profile."com.apple.screensaver".idleTime = 0
+[[item.apply]]   # profiles for one user need this payload type
+scope = "user"
+always_locked = true
+profile."com.apple.screensaver.user".idleTime = 0
+
+[[item]]
+title = "Never sleep"
+[[item.apply]]
+scope = "all"
+always_locked = true
+[item.apply.profile."com.apple.MCX"."com.apple.EnergySaver.desktop.ACPower"]
+"Display Sleep Timer" = 0
+"System Sleep Timer" = 0
+[item.apply.profile."com.apple.MCX"."com.apple.EnergySaver.portable.ACPower"]
+"Display Sleep Timer" = 0
+"System Sleep Timer" = 0
+[item.apply.profile."com.apple.MCX"."com.apple.EnergySaver.portable.BatteryPower"]
+"Display Sleep Timer" = 0
+"System Sleep Timer" = 0
+
+[[item]]
+title = "No screen lock"
+# Not a profile setting: `askForPassword = false` locked the Mac at "Immediately" in testing.
+[[item.apply]]
+prompts = "your password"
+run = "sysadminctl -screenLock off -password -"

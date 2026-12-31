@@ -1,0 +1,8 @@
+# The modules shown in the menu, in this order. Paths are relative to this file.
+# Modules can run commands as root, so only list ones you trust.
+format = 1
+include = [
+  "modules/preferences/module.toml",
+  "modules/appearance-power/module.toml",
+  "modules/system/module.toml",
+]

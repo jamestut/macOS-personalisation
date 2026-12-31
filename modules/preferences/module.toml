@@ -1,0 +1,127 @@
+[[item]]
+title = "Trackpad and mouse"
+default = true
+set_once_gap = true
+[[item.apply]]
+[item.apply.profile.".GlobalPreferences"]
+"com.apple.trackpad.scaling" = 3
+"com.apple.mouse.scaling" = 3.0
+AppleEnableSwipeNavigateWithScrolls = false
+[item.apply.profile."com.apple.AppleMultitouchTrackpad"]
+TrackpadThreeFingerDrag = true
+Clicking = true
+TrackpadTwoFingerFromRightEdgeSwipeGesture = 0
+[item.apply.profile."com.apple.driver.AppleBluetoothMultitouch.mouse"]
+MouseButtonMode = "TwoButton"
+
+[[item]]
+title = "Keyboard and text input"
+default = true
+set_once_gap = true
+[[item.apply]]
+[item.apply.profile.".GlobalPreferences"]
+InitialKeyRepeat = 15
+KeyRepeat = 2
+ApplePressAndHoldEnabled = false
+NSAutomaticSpellingCorrectionEnabled = false
+NSAutomaticDashSubstitutionEnabled = false
+NSAutomaticPeriodSubstitutionEnabled = false
+NSAutomaticQuoteSubstitutionEnabled = false
+NSAutomaticCapitalizationEnabled = false
+NSUserDictionaryReplacementItems = []
+
+[[item]]
+title = "Finder"
+default = true
+set_once_gap = true
+[[item.apply]]
+[item.apply.profile.".GlobalPreferences"]
+AppleShowAllExtensions = true
+[item.apply.profile."com.apple.finder"]
+FXEnableExtensionChangeWarning = false
+FXPreferredViewStyle = "Nlsv"
+[item.apply.profile."com.apple.desktopservices"]
+DSDontWriteNetworkStores = true
+
+[[item]]
+title = "Dock, Spaces and window behaviour"
+default = true
+set_once_gap = true
+[[item.apply]]
+[item.apply.profile."com.apple.dock"]
+mru-spaces = false
+autohide-delay = 0.0
+autohide-time-modifier = 0.0
+mineffect = "scale"
+enterMissionControlByTopWindowDrag = false
+[item.apply.profile.".GlobalPreferences"]
+AppleWindowTabbingMode = "always"
+AppleSpacesSwitchOnActivate = false
+[item.apply.profile."com.apple.WindowManager"]
+EnableStandardClickToShowDesktop = false
+
+[[item]]
+title = "Empty the Dock"
+default = true
+set_once_gap = true
+# A set-once profile for one user did not empty the Dock in testing.
+[[item.apply]]
+scope = "user"
+mode = "once"
+run = '''
+defaults write com.apple.dock persistent-apps -array
+killall Dock || true
+'''
+[[item.apply]]
+profile."com.apple.dock".persistent-apps = []
+
+[[item]]
+title = "Menu bar and clock"
+default = true
+set_once_gap = true
+[[item.apply]]
+[item.apply.profile."com.apple.menuextra.clock"]
+ShowDate = 2
+ShowDayOfWeek = false
+[item.apply.profile.".GlobalPreferences"]
+AppleICUForce24HourTime = true
+[item.apply.profile."com.apple.controlcenter"]
+"NSStatusItem Visible Battery" = true
+BatteryShowPercentage = true
+
+[[item]]
+title = "Animations and app restore"
+default = true
+set_once_gap = true
+[[item.apply]]
+[item.apply.profile.".GlobalPreferences"]
+NSWindowResizeTime = 0.001
+NSScrollAnimationEnabled = false
+NSQuitAlwaysKeepsWindows = false
+ApplePersistence = false
+
+[[item]]
+title = "Font smoothing off"
+default = true
+set_once_gap = true
+[[item.apply]]
+profile.".GlobalPreferences".AppleFontSmoothing = 0
+
+[[item]]
+title = "Keyboard shortcuts"
+default = true
+set_once_gap = true
+[[item.apply]]
+import."com.apple.symbolichotkeys" = "com.apple.symbolichotkeys.plist"
+
+[[item]]
+title = "Terminal profile"
+default = true
+[[item.apply]]
+import."com.apple.Terminal" = "com.apple.Terminal.plist"
+
+[[item]]
+title = "InstantSpaceSwitcher"
+default = true
+[[item.apply]]
+import."com.interversehq.InstantSpaceSwitcher" = "com.interversehq.InstantSpaceSwitcher.plist"

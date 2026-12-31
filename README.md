@@ -1,43 +1,80 @@
 # macOS Personalisation
 
-A collection of scripts to automate macOS system and user preference customisation on a fresh installation.
+Sets up a Mac the way you like it. It asks what to apply, puts everything it can in a configuration profile, and runs commands for the rest.
 
-## Quick Start
+Requires macOS 26 or later.
 
-Run on a fresh macOS installation:
+## Quick start
 
-```sh
-./first-setup.sh
-```
+1. Download this repo with **Code > Download ZIP** and unpack it. A fresh Mac has no `git`.
+2. Download `personalise` binary from [Releases](https://github.com/jamestut/macOS-personalisation/releases) and put it in the unpacked folder, next to `setup.sh`.
+3. In Terminal, type `zsh`, drag `setup.sh` into the window, and press Enter.
+4. Answer the questions. Before confirming, enter `v` to see the whole profile and every command.
+5. If macOS asks whether Terminal may administer your computer, click **Allow**.
+6. If you chose any profile settings, install the profile when System Settings opens, under **General > Device Management**.
+7. Log out and back in.
 
-`first-setup.sh` runs `personalise.sh` and `reset-dock.sh` as the current user, then `system-wide-personalise.sh` with sudo. Log off afterwards for all changes to take effect.
+`setup.sh` removes the quarantine mark that browsers put on downloads, for everything in this folder, and then starts `personalise`.
 
-## Scripts
+## How settings are applied
 
-| Script | Role |
+The program uses two methods. The menu groups items by method, and each item uses only one at a time.
+
+- **Configuration profile:** used for everything a profile can do. The program creates one profile with all the settings you choose, and you install it in System Settings.
+- **Direct commands:** used for the rest, such as turning off Spotlight indexing. They run as soon as you confirm, either as you or as root.
+
+## Choices
+
+**Who it applies to**
+
+- **This user only:** items that need an administrator or affect the whole Mac are unavailable.
+- **All users:** includes accounts created later. Needs an administrator account.
+
+**How the profile behaves**
+
+This choice does not affect direct commands. They make their change once and never lock it.
+
+- **Set once:** users can change the settings afterwards.
+- **Locked:** the settings are enforced while the profile is installed.
+
+Two marks in the menu show the limits of "Set once" profiles:
+
+- `!` The item cannot be set by a "Set once" profile, so it is locked instead.
+- `*` Accounts created later may miss some or all of the item. Choose "Locked" to cover them.
+
+## Running it again
+
+- The new profile replaces the old one. Anything you leave unticked is no longer locked.
+- With Set once, installing the new profile resets the selected settings for everyone it applies to, including changes made since.
+- If you switch between "This user only" and "All users", first remove the old profile.
+
+## Undoing it
+
+Remove the profile in **System Settings > General > Device Management**. Locked settings return to each user's own values, except "Never sleep", which stays. Set once values also stay.
+
+Commands are not undone. To remove what they installed:
+
+| Item | Remove |
 | --- | --- |
-| `personalise.sh` | User-level preference customisation |
-| `reset-dock.sh` | Clears all Dock items |
-| `system-wide-personalise.sh` | System-level preference customisation (requires root) |
-| `strip-down-appearance.sh` | Black wallpaper, reduced effects, no screen saver, idle sleep or screen lock |
-| `sudo/sudotouchid.py` | Enables Touch ID for sudo |
-| `sudo/disablesudopasswd.py` | Disables sudo password requirement |
+| Remap Spotlight/Dictation keys | `/Library/LaunchDaemons/com.local.KeyRemapping.plist`, then restart |
+| Touch ID for sudo | The `pam_tid.so` line in `/etc/pam.d/sudo_local` |
+| Passwordless sudo | `/etc/sudoers.d/passwordless-admin` |
 
-Read the scripts themselves for details on what each one does.
+## Changing what it does
 
-## Files
+`settings.toml` lists the modules that make up the menu. Each module is a folder in `modules/`. You can remove a module from the list, edit one, or add your own. See [Definition files](docs/definition-files.md) for the format.
 
-- **`prefs/`** — preference plasts imported via `defaults import`
-- **`payloads/`** — plists deployed to system locations (e.g. LaunchDaemons)
-- **`sudo/`** — helper scripts for sudo configuration
+> Modules can contain commands that run as root. Only use ones you trust.
 
-## Recommended Apps
+## Options
 
-It is recommended to install all of these apps, as the preference bundles in `prefs/` are configured for them and may disable default macOS functionalities in their place.
+| Option | Effect |
+| --- | --- |
+| `--settings <file>` | Use another file instead of `settings.toml` next to the program |
+| `--allow-root` | Allow running as root. "This user only" then means root. |
+| `--version` | Show the version |
+| `--help` | Show the options |
 
-- [InstantSpaceSwitcher](https://github.com/jurplel/InstantSpaceSwitcher) — Space switching without animations and without disabling SIP (`com.interversehq.InstantSpaceSwitcher.plist`)
+## Recommended app
 
-## Post-Install Notes
-
-- Log off and back in for all changes to take effect.
-- Text replacement entries under **Settings → Keyboard → Text Input → Edit** are cleared programmatically but default entries may need to be removed manually.
+The keyboard shortcuts turn off some macOS shortcuts in favour of [InstantSpaceSwitcher](https://github.com/jurplel/InstantSpaceSwitcher), which switches Spaces without animations. Install it, or untick "Keyboard shortcuts" and "InstantSpaceSwitcher".
