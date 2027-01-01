@@ -61,6 +61,20 @@ AppleSpacesSwitchOnActivate = false
 EnableStandardClickToShowDesktop = false
 
 [[item]]
+title = "Hide desktop widgets"
+default = true
+[[item.apply]]
+[item.apply.profile."com.apple.WindowManager"]
+StandardHideWidgets = true
+StageManagerHideWidgets = true
+
+[[item]]
+title = "Double-click title bar to fill"
+default = true
+[[item.apply]]
+profile.".GlobalPreferences".AppleActionOnDoubleClick = "Fill"
+
+[[item]]
 title = "Empty the Dock"
 default = true
 set_once_gap = true
