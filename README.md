@@ -75,7 +75,8 @@ These items turn off macOS services that a virtual or headless Mac rarely needs,
 
 - They need System Integrity Protection (SIP) to be off. The program does not turn it off for you. Run `csrutil disable` in Terminal in macOS Recovery. This makes the Mac less secure.
 - Restart afterwards. For other accounts, including new ones, log in to them once and then restart again.
-- macOS may notify you that "zsh" can run in the background.
+- macOS may notify you that "zsh" or "sleep" can run in the background.
+- "Bluetooth and misc multimedia" also turns off `audiomxd`, which uses a lot of CPU after a restart until someone logs in to the desktop. Normal sound playback and recording still work. AirPlay and Bluetooth audio may not. You do not need "Fix audiomxd high CPU use" with it.
 - With "Photos and media analysis" off, Voice Memos does not open.
 - With "Spotlight" off, parts of the Spotlight pane in System Settings keep loading.
 
@@ -92,6 +93,8 @@ while read -r domain label; do
   if [[ $domain == system ]]; then sudo launchctl enable "system/$label"; else launchctl enable "user/$UID/$label"; fi
 done < /Users/Shared/bluetooth.txt
 ```
+
+For `bluetooth`, also delete `/Library/LaunchAgents/local.accessibility-pane-stub.plist`. Otherwise it keeps taking the place of a macOS service.
 
 If you undo all of them, you can also delete `/Library/LaunchAgents/local.vm-service-trim.plist`.
 

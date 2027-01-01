@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>Label</key>
+        <string>local.accessibility-pane-stub</string>
+        <!-- launchd keeps the Mach service registered while the job is loaded, so the program only has to idle. -->
+        <key>ProgramArguments</key>
+        <array>
+            <string>/bin/sleep</string>
+            <string>31536000</string>
+        </array>
+        <key>MachServices</key>
+        <dict>
+            <key>com.apple.HearingModeService</key>
+            <true />
+        </dict>
+        <key>LimitLoadToSessionType</key>
+        <string>Aqua</string>
+    </dict>
+</plist>
