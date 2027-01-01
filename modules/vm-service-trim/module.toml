@@ -1,6 +1,7 @@
 # Turns off macOS services that a virtual or headless Mac rarely needs. macOS only allows this while System Integrity Protection (SIP) is off.
 # Each line is "system <label>" for a LaunchDaemon or "gui <label>" for a LaunchAgent. Some labels exist as both.
 # Keep com.apple.bluetoothd on: without it, coreaudiod and launchd use a lot of CPU.
+# com.apple.analyticsd is not listed because macOS ignores its disabled state.
 # Keep the device management services (dmd, remotemanagementd, managedappdistributiond, managedappdistributionagent) on as well.
 
 [[item]]
@@ -376,7 +377,6 @@ gui com.apple.speechmaintenanced
 gui com.apple.TMHelperAgent
 gui com.apple.studentd
 gui com.apple.progressd
-system com.apple.analyticsd
 system com.apple.audioanalyticsd
 system com.apple.wifianalyticsd
 system com.apple.ecosystemanalyticsd
