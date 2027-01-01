@@ -1,0 +1,16 @@
+[[item]]
+title = "Fix audiomxd high CPU use"
+# When the console user has only a Background session, com.apple.BluetoothServices does not exist there and audiomxd looks it up again without pause. This job claims the name.
+# After a restart it also claims the name for desktop users, before Apple's job (com.apple.BTServer.cloudpairing) can. That job then fails and restarts every 10 seconds.
+# All users only: macOS 27.3 did not load the job from ~/Library/LaunchAgents after a restart.
+[[item.apply]]
+run_as_root = '''
+label=local.audiomxd-btstub
+plist=/Library/LaunchAgents/$label.plist
+install -o root -g wheel -m 644 "$label.plist" "$plist"
+for uid in $(ps -axo uid= | sort -un); do
+  (( uid >= 500 )) || continue
+  launchctl bootout "user/$uid/$label" 2>/dev/null || true
+  launchctl bootstrap "user/$uid" "$plist" || print "It could not be loaded now for user ${uid}. It loads after a restart."
+done
+'''

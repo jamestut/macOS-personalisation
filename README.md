@@ -60,6 +60,13 @@ Commands are not undone. To remove what they installed:
 | Touch ID for sudo | The `pam_tid.so` line in `/etc/pam.d/sudo_local` |
 | Passwordless sudo | `/etc/sudoers.d/passwordless-admin` |
 | Skip Setup Assistant for new accounts | `/Library/User Template/Non_localized/.skipbuddy` (only affects accounts created afterwards) |
+| Fix audiomxd high CPU use | `/Library/LaunchAgents/local.audiomxd-btstub.plist`, then restart |
+
+## Item-specific notes
+
+### Fix audiomxd high CPU use
+
+This item is for Macs where `audiomxd` keeps using a lot of CPU. It replaces a macOS Bluetooth service for every user, so some Bluetooth features may stop working. macOS may also notify you that "sleep" can run in the background.
 
 ## Changing what it does
 

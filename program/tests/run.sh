@@ -31,6 +31,7 @@ out=$(answer $'2\n1\n\nv\nn')
 check "defaults are ticked" "[x] Finder *" "$out"
 check "optional items are not" "[ ] Touch ID for sudo" "$out"
 check "locked-only marker" "Black wallpaper !" "$out"
+check "audiomxd fix is not ticked" "[ ] Fix audiomxd high CPU use" "$out"
 check "script is shown" "mdutil -a -d" "$out"
 check "cancel" "Cancelled. Nothing was changed." "$out"
 profile "$out" > "$work/once.plist"
@@ -46,6 +47,7 @@ check "other items are still set once" "Set-Once" "$(<"$work/mixed.plist")"
 
 out=$(answer $'2\n2\na\n\nv\nn')
 refute "no set-once marker when locked" "Finder *" "$out"
+check "audiomxd fix for all users" "plist=/Library/LaunchAgents/" "$out"
 profile "$out" > "$work/locked.plist"
 check "locked profile is valid" "OK" "$(plutil -lint "$work/locked.plist")"
 refute "locked has no set-once payload" "ManagedClient" "$(<"$work/locked.plist")"

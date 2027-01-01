@@ -5,4 +5,5 @@ include = [
   "modules/preferences/module.toml",
   "modules/appearance-power/module.toml",
   "modules/system/module.toml",
+  "modules/audiomxd-fix/module.toml",
 ]
