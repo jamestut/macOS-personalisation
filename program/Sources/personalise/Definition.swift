@@ -13,6 +13,8 @@ enum Mode: String { case once, locked }
 struct Choices {
     let scope: Scope
     let mode: Mode
+    /// Whether System Integrity Protection is completely off.
+    let sipDisabled: Bool
 }
 
 /// How a block is applied. Each block does exactly one of these.
@@ -42,18 +44,22 @@ struct Item {
     let title: String
     let selectedByDefault: Bool
     let setOnceGap: Bool
+    let requiresSIPDisabled: Bool
+    /// Titles of the items that are always applied together with this one.
+    let requires: [String]
     let blocks: [Block]
     /// The folder of the module file. Commands run in it.
     let folder: URL
 
     /// The first block that fits the choices, or nil if the item is unavailable.
     func block(for choices: Choices) -> Block? {
-        blocks.first { $0.matches(choices) }
+        if requiresSIPDisabled, !choices.sipDisabled { return nil }
+        return blocks.first { $0.matches(choices) }
     }
 }
 
-/// The `format` this program understands.
-let supportedFormat: Int64 = 1
+/// The newest `format` this program understands. Older ones only lack newer keys.
+let supportedFormat: Int64 = 2
 
 func loadDefinition(_ file: URL) throws -> [Item] {
     let root = Table(try parse(file), file.path)
@@ -63,7 +69,7 @@ func loadDefinition(_ file: URL) throws -> [Item] {
     guard format <= supportedFormat else {
         throw Failure("\(file.path) uses format \(format), but this program only supports up to \(supportedFormat). Download a newer version of the program.")
     }
-    guard format == supportedFormat else {
+    guard format >= 1 else {
         throw Failure("\(file.path): unknown format \(format).")
     }
     try root.allowOnly(["format", "include"])
@@ -79,6 +85,11 @@ func loadDefinition(_ file: URL) throws -> [Item] {
                 throw Failure("\(path): there is more than one item called \"\(item.title)\".")
             }
             items.append(item)
+        }
+    }
+    for item in items {
+        if let missing = item.requires.first(where: { !titles.contains($0) }) {
+            throw Failure("Item \"\(item.title)\" requires \"\(missing)\", which is not in the loaded modules.")
         }
     }
     return items
@@ -110,11 +121,13 @@ private func loadItem(_ unnamed: Table, _ folder: URL) throws -> Item {
         throw Failure("\(unnamed.place): every item needs a \"title\".")
     }
     let table = Table(unnamed.values, "\(unnamed.place), item \"\(title)\"")
-    try table.allowOnly(["title", "default", "set_once_gap", "apply"])
+    try table.allowOnly(["title", "default", "set_once_gap", "requires_sip_disabled", "requires", "apply"])
     return Item(
         title: title,
         selectedByDefault: try table.value("default") ?? false,
         setOnceGap: try table.value("set_once_gap") ?? false,
+        requiresSIPDisabled: try table.value("requires_sip_disabled") ?? false,
+        requires: try table.value("requires") ?? [],
         blocks: try table.tables("apply").map { try loadBlock($0, folder) },
         folder: folder)
 }

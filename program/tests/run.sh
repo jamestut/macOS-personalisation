@@ -61,6 +61,21 @@ check "user scope" "<string>User</string>" "$out"
 check "toggle ranges" "Nothing is selected" "$(answer $'2\n1\nn\n1-3,5\n1 2,3 5\n')"
 check "bad input" "\"99\" is not a number or range" "$(answer $'2\n1\n99\nn\n')"
 check "reversed range" "\"3-1\" is not a number or range" "$(answer $'2\n1\n3-1\nn\n')"
+# requires <input lines>: A requires B, and B requires C. Chooses these for all users, set once.
+requires() {
+    print 'format = 2\ninclude = ["r.toml"]' > "$work/requires.toml"
+    print '[[item]]\ntitle = "A"\nrequires = ["B"]\n[[item.apply]]\nrun = "true"\n[[item]]\ntitle = "B"\nrequires = ["C"]\n[[item.apply]]\nrun = "true"\n[[item]]\ntitle = "C"\n[[item.apply]]\nrun = "true"' > "$work/r.toml"
+    print -r -- $'2\n1\n'"$1" | "$program" --settings "$work/requires.toml" 2>&1
+}
+out=$(requires $'1\n\nn')
+check "required item is ticked" "[x] B (this user only)   (needed by \"A\")" "$out"
+check "indirectly required item is applied" "- C (this user only)   (needed by \"B\")" "$out"
+check "required item cannot be unticked" "\"B\" is needed by \"A\". Untick that first." "$(requires $'1\n2\n\nn')"
+check "required item returns to its own state" "Nothing is selected" "$(requires $'1\n1\n\n')"
+check "range unticks an item and what it needs" "Nothing is selected" "$(requires $'1-3\n1-3\n\n')"
+check "item is unavailable if a required one is" "[-] A   (needs \"B\")" "$(define $'[[item]]\ntitle = "A"\nrequires = ["B"]\n[[item.apply]]\nrun = "true"\n[[item]]\ntitle = "B"\n[[item.apply]]\nscope = "user"\nrun = "true"')"
+check "required item must exist" "requires \"B\", which is not in the loaded modules" "$(define $'[[item]]\ntitle = "A"\nrequires = ["B"]\n[[item.apply]]\nrun = "true"')"
+
 check "end of input" "Cancelled. Nothing was changed." "$(answer $'2\n1')"
 
 check "unknown key" "unknown key \"titel\"" "$(define $'[[item]]\ntitle = "A"\ntitel = 1\n[[item.apply]]\nrun = "true"')"
@@ -70,7 +85,7 @@ check "missing import" "Cannot read" "$(define $'[[item]]\ntitle = "A"\n[[item.a
 check "syntax error has a line" "Line 2" "$(define $'[[item]]\ntitle = = "A"')"
 check "duplicate title" "more than one item" "$(define $'[[item]]\ntitle = "A"\n[[item.apply]]\nrun = "true"\n[[item]]\ntitle = "A"\n[[item.apply]]\nrun = "true"')"
 check "conflicting values" "\"A\" and \"B\" set x k to different values" "$(define $'[[item]]\ntitle = "A"\n[[item.apply]]\nprofile.x.k = 1\n[[item]]\ntitle = "B"\n[[item.apply]]\nprofile.x.k = 2')"
-print 'format = 2\nnew = 1' > "$work/new.toml"
+print 'format = 3\nnew = 1' > "$work/new.toml"
 check "newer format" "Download a newer version" "$("$program" --settings "$work/new.toml" 2>&1)"
 check "missing settings" "Cannot read" "$("$program" --settings "$work/none.toml" 2>&1)"
 

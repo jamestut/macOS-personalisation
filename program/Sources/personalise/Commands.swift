@@ -39,6 +39,19 @@ func runInTerminal(_ arguments: [String]) -> Outcome {
     return exitCode == 0 ? .success : .failed("exit code \(exitCode)")
 }
 
+/// Whether System Integrity Protection is completely off. A custom configuration counts as on.
+func isSIPDisabled() -> Bool {
+    let process = Process()
+    let output = Pipe()
+    process.executableURL = URL(filePath: "/usr/bin/csrutil")
+    process.arguments = ["status"]
+    process.standardOutput = output
+    guard (try? process.run()) != nil else { return false }
+    let text = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    process.waitUntilExit()
+    return text.trimmingCharacters(in: .whitespacesAndNewlines) == "System Integrity Protection status: disabled."
+}
+
 func runScript(_ script: String, in folder: URL, asRoot: Bool) -> Outcome {
     guard FileManager.default.changeCurrentDirectoryPath(folder.path) else {
         return .failed("cannot open \(folder.path)")

@@ -35,19 +35,49 @@ struct Menu {
 
     let choices: Choices
     let headings: [String]
-    var entries: [Entry] = []
+    private var entries: [Entry] = []
+    /// For each item that selected items require, the title of one that requires it.
+    private var neededBy: [String: String] = [:]
 
     init(_ items: [Item], _ choices: Choices, userName: String) {
         self.choices = choices
         headings = ["In the profile", "Run as you (\(userName))", "Run as root"]
+        // An item is also unavailable if one that it requires is, directly or not.
+        var unavailable = Set(items.filter { $0.block(for: choices) == nil }.map(\.title))
+        var missing: [String: String] = [:]
+        while let item = items.first(where: { !unavailable.contains($0.title) && !unavailable.isDisjoint(with: $0.requires) }) {
+            unavailable.insert(item.title)
+            missing[item.title] = item.requires.first { unavailable.contains($0) }
+        }
         for item in items {
-            let block = item.block(for: choices)
+            let block = unavailable.contains(item.title) ? nil : item.block(for: choices)
             entries.append(Entry(
                 item: item, block: block, section: Self.section((block ?? item.blocks[0]).method),
-                note: Self.note(item, block, choices),
+                note: missing[item.title].map { "   (needs \"\($0)\")" } ?? Self.note(item, block, choices),
                 selected: block != nil && item.selectedByDefault))
         }
         entries = headings.indices.flatMap { section in entries.filter { $0.section == section } }
+        updateNeeded()
+    }
+
+    /// Works out which items the selected ones require, directly or through another item.
+    private mutating func updateNeeded() {
+        neededBy = [:]
+        var queue = entries.filter(\.selected).map(\.item)
+        while let item = queue.popLast() {
+            for title in item.requires where neededBy[title] == nil {
+                neededBy[title] = item.title
+                queue += entries.filter { $0.item.title == title }.map(\.item)
+            }
+        }
+    }
+
+    private func isChosen(_ entry: Entry) -> Bool {
+        entry.selected || neededBy[entry.item.title] != nil
+    }
+
+    private func note(_ entry: Entry) -> String {
+        entry.note + (neededBy[entry.item.title].map { "   (needed by \"\($0)\")" } ?? "")
     }
 
     private static func section(_ method: Method) -> Int {
@@ -60,7 +90,8 @@ struct Menu {
 
     private static func note(_ item: Item, _ block: Block?, _ choices: Choices) -> String {
         guard let block else {
-            let forAll = item.block(for: Choices(scope: .all, mode: choices.mode)) != nil
+            if item.requiresSIPDisabled, !choices.sipDisabled { return "   (needs SIP turned off)" }
+            let forAll = item.block(for: Choices(scope: .all, mode: choices.mode, sipDisabled: choices.sipDisabled)) != nil
             return forAll ? "   (needs \"All users\")" : "   (not available with these choices)"
         }
         var note = ""
@@ -77,7 +108,7 @@ struct Menu {
     }
 
     var selection: [(item: Item, block: Block)] {
-        entries.compactMap { entry in entry.selected ? entry.block.map { (entry.item, $0) } : nil }
+        entries.compactMap { entry in isChosen(entry) ? entry.block.map { (entry.item, $0) } : nil }
     }
 
     /// Shows the menu until the user presses Enter on an empty line.
@@ -96,8 +127,8 @@ struct Menu {
             print("\n  \(headings[section])")
             for (index, entry) in entries.enumerated() where entry.section == section {
                 let number = String(repeating: " ", count: index < 9 ? 1 : 0) + String(index + 1)
-                let box = entry.block == nil ? "[-]" : entry.selected ? "[x]" : "[ ]"
-                print("   \(number) \(box) \(entry.item.title)\(entry.note)")
+                let box = entry.block == nil ? "[-]" : isChosen(entry) ? "[x]" : "[ ]"
+                print("   \(number) \(box) \(entry.item.title)\(note(entry))")
             }
         }
         print()
@@ -129,18 +160,23 @@ struct Menu {
             if toggled.count == 1, let index = toggled.first, entries[index].block == nil {
                 return "\"\(entries[index].item.title)\" cannot be chosen\(entries[index].note.replacing("   ", with: " "))."
             }
-            for index in toggled where entries[index].block != nil { entries[index].selected.toggle() }
+            // The same goes for an item that stays on because another one needs it.
+            if toggled.count == 1, let index = toggled.first, let other = neededBy[entries[index].item.title] {
+                return "\"\(entries[index].item.title)\" is needed by \"\(other)\". Untick that first."
+            }
+            for index in toggled where entries[index].block != nil { entries[index].selected = !isChosen(entries[index]) }
         }
+        updateNeeded()
         return nil
     }
 
     func showSummary() {
         print("\nSummary: \(choices.scope == .all ? "all users" : "this user only"), \(choices.mode == .once ? "set once" : "locked")")
         for section in headings.indices {
-            let chosen = entries.filter { $0.selected && $0.section == section }
+            let chosen = entries.filter { isChosen($0) && $0.section == section }
             if chosen.isEmpty { continue }
             print("  \(headings[section]):")
-            for entry in chosen { print("    - \(entry.item.title)\(entry.note)") }
+            for entry in chosen { print("    - \(entry.item.title)\(note(entry))") }
         }
     }
 

@@ -7,7 +7,7 @@ The menu comes from `settings.toml` and the modules it lists. All of them are [T
 ## `settings.toml`
 
 ```toml
-format = 1
+format = 2
 include = [
   "modules/preferences/module.toml",
   "modules/system/module.toml",
@@ -16,7 +16,7 @@ include = [
 
 | Key | Meaning |
 | --- | --- |
-| `format` | The version of the file format. Leave it at `1`. |
+| `format` | The version of the file format. Leave it at `2`. |
 | `include` | The module files to load, in menu order. Paths are relative to `settings.toml`. |
 
 A module that is not listed is not loaded. To turn one off, remove its line or put `#` in front of it.
@@ -44,6 +44,8 @@ run_as_root = "chsh -s /bin/zsh root"
 | `title` | The name in the menu. Each title can be used only once. |
 | `default` | `true` to tick the item from the start |
 | `set_once_gap` | `true` to show the `*` mark, for items that a "Set once" profile does not fully apply to accounts created later |
+| `requires_sip_disabled` | `true` if the item only works while System Integrity Protection (SIP) is off. It is unavailable otherwise. |
+| `requires` | Titles of other items that this one needs, such as `["Finder"]`. They are ticked with it and cannot be unticked while it is. |
 | `apply` | One or more blocks that say how to apply the item |
 
 ## `apply` blocks

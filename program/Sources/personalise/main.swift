@@ -1,6 +1,6 @@
 import Foundation
 
-let version = "1.0.0"
+let version = "1.1.0"
 let usage = """
     Usage: personalise [--settings <file>] [--allow-root]
 
@@ -67,7 +67,8 @@ func personalise() throws -> Int32 {
         ("Set once   \(scope == .all ? "users" : "you") can change them afterwards", .once),
         ("Locked     enforced while the profile is installed", .locked),
     ])
-    let choices = Choices(scope: scope, mode: mode)
+    let choices = Choices(
+        scope: scope, mode: mode, sipDisabled: items.contains { $0.requiresSIPDisabled } && isSIPDisabled())
 
     var menu = Menu(items, choices, userName: userName)
     try menu.choose()
