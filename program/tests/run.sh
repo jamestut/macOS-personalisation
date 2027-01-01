@@ -61,6 +61,16 @@ check "user scope" "<string>User</string>" "$out"
 check "toggle ranges" "Nothing is selected" "$(answer $'2\n1\nn\n1-3,5\n1 2,3 5\n')"
 check "bad input" "\"99\" is not a number or range" "$(answer $'2\n1\n99\nn\n')"
 check "reversed range" "\"3-1\" is not a number or range" "$(answer $'2\n1\n3-1\nn\n')"
+# The real items depend on whether SIP is off on this Mac.
+out=$(answer $'2\n1\na\n\nv\nn')
+if [[ "$(csrutil status)" == "System Integrity Protection status: disabled." ]]; then
+    check "service items available with SIP off" "[x] Disable services: Spotlight" "$out"
+    check "service list is shown" "gui com.apple.Spotlight" "$out"
+else
+    check "service items need SIP off" "[-] Disable services: Spotlight   (needs SIP turned off)" "$out"
+    refute "services are not disabled with SIP on" "install.sh" "$out"
+fi
+
 # requires <input lines>: A requires B, and B requires C. Chooses these for all users, set once.
 requires() {
     print 'format = 2\ninclude = ["r.toml"]' > "$work/requires.toml"

@@ -1,0 +1,393 @@
+# Turns off macOS services that a virtual or headless Mac rarely needs. macOS only allows this while System Integrity Protection (SIP) is off.
+# Each line is "system <label>" for a LaunchDaemon or "gui <label>" for a LaunchAgent. Some labels exist as both.
+# Keep com.apple.bluetoothd on: without it, coreaudiod and launchd use a lot of CPU.
+# Keep com.apple.BTServer.cloudpairing on: without it, audiomxd uses a lot of CPU.
+# Keep the device management services (dmd, remotemanagementd, managedappdistributiond, managedappdistributionagent) on as well.
+
+[[item]]
+title = "Disable services: Siri, Apple Intelligence and suggestions"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh siri <<END
+gui com.apple.campo
+gui com.apple.Siri.agent
+gui com.apple.assistantd
+gui com.apple.assistant_cdmd
+gui com.apple.assistant_service
+gui com.apple.corespeechd
+gui com.apple.siriinferenced
+gui com.apple.siriknowledged
+gui com.apple.siriusergroundingd
+gui com.apple.SiriTTSTrainingAgent
+gui com.apple.intelligenceplatformd
+gui com.apple.intelligencecontextd
+gui com.apple.intelligenceflowd
+gui com.apple.intelligencetasksd
+gui com.apple.generativeexperiencesd
+gui com.apple.GenerativeFunctions.agentstored
+gui com.apple.privatecloudcomputed
+gui com.apple.ModelCatalogAgent
+gui com.apple.knowledgeconstructiond
+gui com.apple.visualintelligenced
+gui com.apple.imageplaygroundd
+gui com.apple.mlhostd
+gui com.apple.suggestd
+gui com.apple.duetexpertd
+gui com.apple.proactived
+gui com.apple.proactiveeventtrackerd
+gui com.apple.parsecd
+gui com.apple.parsec-fbf
+gui com.apple.naturallanguaged
+gui com.apple.inputanalyticsd
+gui com.apple.triald
+system com.apple.triald.system
+system com.apple.modelmanagerd
+system com.apple.modelcatalogd
+system com.apple.corespeechd_system
+END
+'''
+
+[[item]]
+title = "Disable services: Spotlight"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh spotlight <<END
+gui com.apple.corespotlightd
+gui com.apple.corespotlightservice
+gui com.apple.managedcorespotlightd
+gui com.apple.spotlightknowledged
+gui com.apple.spotlightknowledged.updater
+gui com.apple.spotlightknowledged.importer
+gui com.apple.hybridsearchd
+gui com.apple.Spotlight
+system com.apple.metadata.mds
+system com.apple.metadata.mds.index
+system com.apple.metadata.mds.index.readonly
+system com.apple.metadata.mds.scan
+system com.apple.metadata.mds.spindump
+gui com.apple.metadata.mdbulkimport
+gui com.apple.metadata.mdflagwriter
+gui com.apple.metadata.mdwrite
+gui com.apple.mdworker.shared
+gui com.apple.mdworker.application
+gui com.apple.mdworker.mail
+gui com.apple.mdworker.sizing
+gui com.apple.mdworker.single.arm64
+gui com.apple.mdworker.single.x86_64
+gui com.apple.searchtoold
+system com.apple.diagnosticextensions.osx.spotlight.helper
+END
+'''
+
+[[item]]
+title = "Disable services: Photos and media analysis"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh photos <<END
+gui com.apple.photoanalysisd
+gui com.apple.mediaanalysisd
+gui com.apple.cloudphotod
+gui com.apple.mediastream.mstreamd
+gui com.apple.photolibraryd
+gui com.apple.shazamd
+gui com.apple.shazameventsd
+gui com.apple.translationd
+gui com.apple.textunderstandingd
+gui com.apple.siriappintentsd
+gui com.apple.knowledge-agent
+gui com.apple.synapse.contentlinkingd
+gui com.apple.LinkedNotesUIService
+gui com.apple.voicememod
+gui com.apple.stickersd
+gui com.apple.avatarsd
+gui com.apple.AMPLibraryAgent
+gui com.apple.AMPArtworkAgent
+gui com.apple.AMPSystemPlayerAgent
+END
+'''
+
+[[item]]
+title = "Disable services: Widgets and content feeds"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh widgets <<END
+gui com.apple.chronod
+gui com.apple.weatherd
+gui com.apple.newsd
+gui com.apple.financed
+gui com.apple.sportsd
+gui com.apple.tipsd
+gui com.apple.homed
+gui com.apple.homeenergyd
+gui com.apple.homeeventsd
+END
+'''
+
+[[item]]
+title = "Disable services: iCloud, messaging, phone and Screen Time"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh icloud <<END
+gui com.apple.findmy.findmylocateagent
+gui com.apple.findmymacmessenger
+gui com.apple.icloud.findmydeviced.findmydevice-user-agent
+gui com.apple.icloud.searchpartyuseragent
+system com.apple.findmy.findmybeaconingd
+system com.apple.findmymacd
+system com.apple.findmymacmessenger
+system com.apple.icloud.findmydeviced
+system com.apple.icloud.searchpartyd
+gui com.apple.imagent
+gui com.apple.imcore.imtransferagent
+gui com.apple.imautomatichistorydeletionagent
+gui com.apple.cmfsyncagent
+gui com.apple.identityservicesd
+gui com.apple.telephonyutilities.callservicesd
+gui com.apple.callhistoryd
+gui com.apple.CallHistorySyncHelper
+gui com.apple.CallHistoryPluginHelper
+gui com.apple.StatusKitAgent
+gui com.apple.sociallayerd
+gui com.apple.iCloudNotificationAgent
+gui com.apple.iCloudUserNotificationsd
+gui com.apple.icloudmailagent
+gui com.apple.email.maild
+gui com.apple.exchange.exchangesyncd
+gui com.apple.dataaccess.dataaccessd
+gui com.apple.contacts.donation-agent
+gui com.apple.familycircled
+gui com.apple.familynotificationd
+gui com.apple.askpermissiond
+gui com.apple.ScreenTimeAgent
+gui com.apple.ScreenTimeSettingsAgent
+gui com.apple.UsageTrackingAgent
+gui com.apple.SecureBackupDaemon
+gui com.apple.transparencyd
+gui com.apple.swtransparencyd
+gui com.apple.SafariBookmarksSyncAgent
+gui com.apple.Safari.PasswordBreachAgent
+gui com.apple.followupd
+gui com.apple.passd
+system com.apple.nfcd
+system com.apple.seld
+gui com.apple.bird
+gui com.apple.cloudd
+system com.apple.cloudd
+gui com.apple.cdpd
+gui com.apple.protectedcloudstorage.protectedcloudkeysyncing
+gui com.apple.security.cloudkeychainproxy3
+gui com.apple.security.keychain-circle-notification
+gui com.apple.syncdefaultsd
+gui com.apple.ckdiscretionaryd
+gui com.apple.cksharingmanagementd
+gui com.apple.appleaccountd
+gui com.apple.appleaccounttransparencyd
+gui com.apple.appleidsetupd
+gui com.apple.amsaccountsd
+gui com.apple.akd
+system com.apple.akd
+gui com.apple.FeatureAccessAgent
+gui com.apple.biomesyncd
+gui com.apple.cloudsettingssyncagent
+gui com.apple.messagesescrowd
+gui com.apple.keychainsharingmessagingd
+gui com.apple.securityuploadd
+gui com.apple.UserPictureSyncAgent
+gui com.apple.EscrowSecurityAlert
+gui com.apple.coreidvd
+gui com.apple.AOSHeartbeat
+gui com.apple.AOSPushRelay
+gui com.apple.networkserviceproxy
+END
+'''
+
+[[item]]
+title = "Disable services: AirDrop, Handoff and AirPlay receiver"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh sharing <<END
+gui com.apple.rapportd
+system com.apple.rapportd
+gui com.apple.cmio.ContinuityCaptureAgent
+gui com.apple.AirPlayReceiverLaunchAgent
+gui com.apple.AirPlayUIAgent
+gui com.apple.sidecar-relay
+gui com.apple.sidecar-display-agent
+gui com.apple.companiond
+gui com.apple.replicatord
+gui com.apple.milod
+gui com.apple.ThreadCommissionerService
+system com.apple.threadradiod
+system com.apple.nearbyd
+gui com.apple.AMPDeviceDiscoveryAgent
+gui com.apple.AMPDevicesAgent
+gui com.apple.MobileAccessoryUpdater.fudHelperAgent
+gui com.apple.icdd
+system com.apple.accessoryupdaterd
+gui com.apple.routined
+gui com.apple.sharingd
+system com.apple.wifip2pd
+gui com.apple.coreservices.useractivityd
+gui com.apple.coreservices.UASharedPasteboardProgressUI
+gui com.apple.keyboardservicesd
+gui com.apple.intelligentroutingd
+gui com.apple.ensemble
+gui com.apple.mediacontinuityd
+gui com.apple.mbproximityhelper
+gui com.apple.liveactivitiesd
+gui com.apple.tvremoted
+gui com.apple.RapportUIAgent
+system com.apple.RemotePairTool
+END
+'''
+
+[[item]]
+title = "Disable services: Location and maps"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh location <<END
+system com.apple.locationd
+gui com.apple.CoreLocationAgent
+gui com.apple.geodMachServiceBridge
+gui com.apple.Maps.mapssyncd
+gui com.apple.Maps.mapspushd
+gui com.apple.maps.destinationd
+gui com.apple.navd
+gui com.apple.locationaccessstored
+END
+'''
+
+[[item]]
+title = "Disable services: Bluetooth extras"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh bluetooth <<END
+system com.apple.BTServer.le
+gui com.apple.BTServer.le.agent
+gui com.apple.bluetoothuserd
+gui com.apple.bluetoothUIServer
+system com.apple.BluetoothUIService
+system com.apple.BlueTool
+END
+'''
+
+[[item]]
+title = "Disable services: Calendar, contacts and reminders"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh calendar <<END
+gui com.apple.calaccessd
+gui com.apple.remindd
+gui com.apple.contactsd
+gui com.apple.AddressBook.abd
+gui com.apple.AddressBook.SourceSync
+gui com.apple.AddressBook.AssistantService
+gui com.apple.contacts.postersyncd
+gui com.apple.peopled
+gui com.apple.recentsd
+gui com.apple.mobiletimerd
+gui com.apple.callintelligenced
+gui com.apple.callverificationd
+gui com.apple.facetimemessagestored
+gui com.apple.communicationtrustd
+gui com.apple.frauddefensed
+gui com.apple.CommCenter
+gui com.apple.seserviced
+END
+'''
+
+[[item]]
+title = "Disable services: Accessories, classroom and parental controls"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh accessories <<END
+system com.apple.AirPlayXPCHelper
+system com.apple.accessoryd
+system com.apple.accessoryaccessd
+gui com.apple.accessoryaccess.uiagent
+system com.apple.uarpd
+system com.apple.uarpassetmanagerd
+gui com.apple.uarppersonalizationd
+gui com.apple.assessmentagent
+system com.apple.familycontrols
+gui com.apple.FamilyControlsAgent
+gui com.apple.familycontrols.useragent
+gui com.apple.parentalcontrols.check
+gui com.apple.asktod
+system com.apple.adid
+system com.apple.AssetCacheLocatorService
+gui com.apple.AssetCacheLocatorService
+gui com.apple.AssetCache.agent
+gui com.apple.guidedbrowsingd
+END
+'''
+
+[[item]]
+title = "Disable services: Store promotions, music and games"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh store <<END
+gui com.apple.amsengagementd
+gui com.apple.ap.adprivacyd
+gui com.apple.ap.promotedcontentd
+gui com.apple.itunescloudd
+gui com.apple.amp.mediasharingd
+gui com.apple.videosubscriptionsd
+gui com.apple.watchlistd
+gui com.apple.gamed
+gui com.apple.gamesaved
+gui com.apple.bookassetd
+gui com.apple.bookdatastored
+END
+'''
+
+[[item]]
+title = "Disable services: Analytics, beta, Time Machine and hardware care"
+requires_sip_disabled = true
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh analytics <<END
+gui com.apple.analyticsagent
+gui com.apple.geoanalyticsd
+gui com.apple.diagnostics_agent
+gui com.apple.diagnosticspushd
+gui com.apple.betaenrollmentagent
+gui com.apple.SoftwareUpdateNotificationManager
+gui com.apple.ndoagent
+gui com.apple.mobilerepaird
+gui com.apple.voicebankingd
+gui com.apple.speechmaintenanced
+gui com.apple.accessibility.heard
+gui com.apple.TMHelperAgent
+gui com.apple.studentd
+gui com.apple.progressd
+system com.apple.analyticsd
+system com.apple.audioanalyticsd
+system com.apple.wifianalyticsd
+system com.apple.ecosystemanalyticsd
+system com.apple.cloudtelemetryd
+system com.apple.rtcreportingd
+system com.apple.SubmitDiagInfo
+system com.apple.betaenrollmentd
+system com.apple.ospredictiond
+system com.apple.backupd
+system com.apple.backupd-helper
+system com.apple.AssetCache.builtin
+system com.apple.AssetCacheManagerService
+system com.apple.AssetCacheTetheratorService
+system com.apple.netbiosd
+system com.apple.corerepaird
+system com.apple.liquiddetectiond
+END
+'''

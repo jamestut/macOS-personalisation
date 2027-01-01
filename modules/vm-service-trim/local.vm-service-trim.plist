@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <key>Label</key>
+        <string>local.vm-service-trim</string>
+        <key>ProgramArguments</key>
+        <array>
+            <string>/bin/zsh</string>
+            <string>-f</string>
+            <string>/Library/Application Support/macOS-personalisation/vm-service-trim/disable-agents.sh</string>
+        </array>
+        <key>RunAtLoad</key>
+        <true />
+        <!-- Background covers users who only connect over SSH. -->
+        <key>LimitLoadToSessionType</key>
+        <array>
+            <string>Aqua</string>
+            <string>Background</string>
+        </array>
+    </dict>
+</plist>

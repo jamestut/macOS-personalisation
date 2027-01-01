@@ -61,12 +61,39 @@ Commands are not undone. To remove what they installed:
 | Passwordless sudo | `/etc/sudoers.d/passwordless-admin` |
 | Skip Setup Assistant for new accounts | `/Library/User Template/Non_localized/.skipbuddy` (only affects accounts created afterwards) |
 | Fix audiomxd high CPU use | `/Library/LaunchAgents/local.audiomxd-btstub.plist`, then restart |
+| Disable services | See [Disable services](#disable-services) |
 
 ## Item-specific notes
 
 ### Fix audiomxd high CPU use
 
 This item is for Macs where `audiomxd` keeps using a lot of CPU. It replaces a macOS Bluetooth service for every user, so some Bluetooth features may stop working. macOS may also notify you that "sleep" can run in the background.
+
+### Disable services
+
+These items turn off macOS services that a virtual or headless Mac rarely needs, to save memory and CPU. The features in each item's name stop working for every user, including accounts created later. To see the exact services, tick an item and enter `v` before confirming.
+
+- They need System Integrity Protection (SIP) to be off. The program does not turn it off for you. Run `csrutil disable` in Terminal in macOS Recovery. This makes the Mac less secure.
+- Restart afterwards. For other accounts, including new ones, log in to them once and then restart again.
+- macOS may notify you that "zsh" can run in the background.
+- With "Photos and media analysis" off, Voice Memos does not open.
+- With "Spotlight" off, parts of the Spotlight pane in System Settings keep loading.
+
+To undo an item, move its list away so that it is no longer applied at login. This example is for `bluetooth`. The other names are the `.txt` files in the same folder.
+
+```sh
+sudo mv "/Library/Application Support/macOS-personalisation/vm-service-trim/bluetooth.txt" /Users/Shared/
+```
+
+Then turn the services on again and restart. Each user has to run this in zsh, because part of the setting is per user. The `system` lines need an administrator, and only have to be done once.
+
+```sh
+while read -r domain label; do
+  if [[ $domain == system ]]; then sudo launchctl enable "system/$label"; else launchctl enable "user/$UID/$label"; fi
+done < /Users/Shared/bluetooth.txt
+```
+
+If you undo all of them, you can also delete `/Library/LaunchAgents/local.vm-service-trim.plist`.
 
 ## Changing what it does
 
