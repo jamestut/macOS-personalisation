@@ -8,7 +8,9 @@
 title = "Disable services: Siri, Apple Intelligence and suggestions"
 requires_sip_disabled = true
 [[item.apply]]
+# The Siri pane in System Settings uses a lot of CPU without generativeexperiencesd. The stub claims the name that the pane looks up.
 run_as_root = '''
+install -o root -g wheel -m 644 local.siri-pane-stub.plist /Library/LaunchAgents/local.siri-pane-stub.plist
 zsh -f install.sh siri <<END
 gui com.apple.campo
 gui com.apple.Siri.agent

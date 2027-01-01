@@ -94,7 +94,7 @@ while read -r domain label; do
 done < /Users/Shared/bluetooth.txt
 ```
 
-For `bluetooth`, also delete `/Library/LaunchAgents/local.accessibility-pane-stub.plist`. Otherwise it keeps taking the place of a macOS service.
+For `bluetooth`, also delete `/Library/LaunchAgents/local.accessibility-pane-stub.plist`. For `siri`, delete `local.siri-pane-stub.plist` in the same folder. Otherwise it keeps taking the place of a macOS service.
 
 If you undo all of them, you can also delete `/Library/LaunchAgents/local.vm-service-trim.plist`.
 
