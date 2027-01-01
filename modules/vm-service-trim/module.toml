@@ -397,3 +397,17 @@ system com.apple.corerepaird
 system com.apple.liquiddetectiond
 END
 '''
+
+[[item]]
+title = "Disable services: Apple asset downloads"
+requires_sip_disabled = true
+# These download content for macOS in the background, such as Apple Intelligence models, voices and parts of updates.
+# idleassetsd does not exist on macOS 27. It is listed for other versions, where it downloads aerial wallpapers. On macOS 27, an app extension (WallpaperAerialsExtension) downloads them, which launchctl cannot disable.
+[[item.apply]]
+run_as_root = '''
+zsh -f install.sh assets <<END
+system com.apple.mobileassetd
+system com.apple.assetsubscriptiond
+system com.apple.idleassetsd
+END
+'''

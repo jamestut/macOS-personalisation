@@ -77,6 +77,7 @@ These items turn off macOS services that a virtual or headless Mac rarely needs,
 - Restart afterwards. For other accounts, including new ones, log in to them once and then restart again.
 - macOS may notify you that "zsh" or "sleep" can run in the background.
 - "Bluetooth and misc multimedia" also turns off `audiomxd`, which uses a lot of CPU after a restart until someone logs in to the desktop. Normal sound playback and recording still work. AirPlay and Bluetooth audio may not. You do not need "Fix audiomxd high CPU use" with it.
+- "Apple asset downloads" also affects downloads that you start yourself. Software Update and adding voices, dictation languages or fonts may not work until you undo it, and some background security updates may stop. You can still update with a full macOS installer. Content that is already on the Mac stays.
 - With "Photos and media analysis" off, Voice Memos does not open.
 - With "Spotlight" off, parts of the Spotlight pane in System Settings keep loading.
 
