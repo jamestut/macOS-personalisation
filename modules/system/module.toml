@@ -60,3 +60,11 @@ chmod 440 "$new"
 visudo -cf "$new"
 mv "$new" /etc/sudoers.d/passwordless-admin
 '''
+
+[[item]]
+title = "Skip Setup Assistant for new accounts"
+default = true
+# Not a profile setting: SkipSetupItems still showed the Age Range screen on macOS 27.3.
+[[item.apply]]
+# macOS copies this file into each new home folder. Setup Assistant does not start when it is there.
+run_as_root = 'touch "/Library/User Template/Non_localized/.skipbuddy"'

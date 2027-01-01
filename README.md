@@ -59,6 +59,7 @@ Commands are not undone. To remove what they installed:
 | Remap Spotlight/Dictation keys | `/Library/LaunchDaemons/com.local.KeyRemapping.plist`, then restart |
 | Touch ID for sudo | The `pam_tid.so` line in `/etc/pam.d/sudo_local` |
 | Passwordless sudo | `/etc/sudoers.d/passwordless-admin` |
+| Skip Setup Assistant for new accounts | `/Library/User Template/Non_localized/.skipbuddy` (only affects accounts created afterwards) |
 
 ## Changing what it does
 
